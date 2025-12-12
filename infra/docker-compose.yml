@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: ems_postgres
+    restart: unless-stopped
+
+    # Load environment variables from .env file
+    env_file:
+      - .env
+
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    ports:
+      - "${POSTGRES_PORT}:5432"
+
+
+  redis:
+    image: redis:7
+    container_name: ems_redis
+    restart: unless-stopped
+
+    # Load from .env
+    env_file:
+      - .env
+
+    ports:
+      - "${REDIS_PORT}:6379"
+
+    volumes:
+      - redisdata:/data
+
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: ems_rabbitmq
+    restart: unless-stopped
+
+    # Load environment variables
+    env_file:
+      - .env
+
+    environment:
+      - RABBITMQ_DEFAULT_USER=${RABBITMQ_USER}
+      - RABBITMQ_DEFAULT_PASS=${RABBITMQ_PASS}
+
+    ports:
+      - "5672:5672"      # AMQP (backend uses)
+      - "15672:15672"    # Management UI
+
+
+volumes:
+  pgdata:
+  redisdata:
